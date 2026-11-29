@@ -29,18 +29,22 @@ const navList = document.getElementById('navLinks');
 toggle.addEventListener('click', () => {
   const open = navList.classList.toggle('open');
   toggle.classList.toggle('open', open);
+  toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
   document.body.style.overflow = open ? 'hidden' : '';
 });
 document.querySelectorAll('#navLinks a').forEach(a => a.addEventListener('click', () => {
   navList.classList.remove('open');
   toggle.classList.remove('open');
+  toggle.setAttribute('aria-expanded', 'false');
   document.body.style.overflow = '';
 }));
 
 /* ===== SMOOTH SCROLL ===== */
 document.querySelectorAll('a[href^="#"]').forEach(a => {
   a.addEventListener('click', e => {
-    const t = document.querySelector(a.getAttribute('href'));
+    const href = a.getAttribute('href');
+    if (!href || href.length < 2) return;
+    const t = document.querySelector(href);
     if (t) { e.preventDefault(); t.scrollIntoView({ behavior:'smooth', block:'start' }); }
   });
 });
@@ -54,9 +58,10 @@ document.querySelectorAll('.reveal-up,.reveal-left,.reveal-right').forEach(el =>
 /* ===== MENU TABS ===== */
 document.querySelectorAll('.menu-tab').forEach(tab => {
   tab.addEventListener('click', () => {
-    document.querySelectorAll('.menu-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.menu-tab').forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
     document.querySelectorAll('.menu-panel').forEach(p => p.classList.remove('active'));
     tab.classList.add('active');
+    tab.setAttribute('aria-selected', 'true');
     const panel = document.getElementById(`${tab.dataset.menu}-panel`);
     if (panel) {
       panel.classList.add('active');
@@ -102,7 +107,7 @@ if (form) {
     if (!valid) return;
 
     submitBtn.disabled = true;
-    submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Verwerken...</span>';
+    submitBtn.innerHTML = '<span>Verwerken...</span>';
     await new Promise(r => setTimeout(r, 1800));
     form.style.display = 'none';
     successEl.style.display = 'block';
